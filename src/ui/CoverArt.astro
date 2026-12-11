@@ -1,0 +1,125 @@
+---
+/**
+ * Cover illustration: a quadcopter in X layout seen from above, with each rotor's spin direction drawn as an arc
+ * arrow. Diagonal rotors spin the same way, so their reaction torques cancel in pairs: two clockwise, two
+ * counter-clockwise. tests/e2e/home.spec.ts reads back data-rotors, data-cw and data-ccw.
+ * The spin pattern shown is the one physics needs (opposite pairs on the diagonals); which motor is numbered 1 and
+ * whether the props spin "in" or "out" is a firmware convention and is not drawn here.
+ */
+const W = 640;
+const H = 420;
+const cx = W / 2;
+const cy = H / 2;
+const arm = 150;
+const rProp = 78;
+const diag = arm / Math.SQRT2;
+// clockwise = true: front-right and rear-left; the other diagonal spins the other way
+const rotors = [
+  { x: cx + diag, y: cy - diag, cw: false },
+  { x: cx - diag, y: cy + diag, cw: false },
+  { x: cx - diag, y: cy - diag, cw: true },
+  { x: cx + diag, y: cy + diag, cw: true },
+];
+const cw = rotors.filter((r) => r.cw).length;
+
+/** an arc arrow around a rotor, 250° long, ending in an arrowhead in the direction of spin */
+function spinArc(x: number, y: number, clockwise: boolean) {
+  const r = rProp + 12;
+  const a0 = clockwise ? -200 : 20;
+  const a1 = clockwise ? 30 : -210;
+  const p = (deg: number) => [x + r * Math.cos((deg * Math.PI) / 180), y + r * Math.sin((deg * Math.PI) / 180)] as const;
+  const [x0, y0] = p(a0);
+  const [x1, y1] = p(a1);
+  const sweep = clockwise ? 1 : 0;
+  const path = `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 1 ${sweep} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+  // tangent at the end, in screen coordinates (y down): clockwise on screen = increasing angle
+  const t = ((a1 + (clockwise ? 90 : -90)) * Math.PI) / 180;
+  const n = t + Math.PI / 2;
+  const tip = [x1 + 12 * Math.cos(t), y1 + 12 * Math.sin(t)];
+  const b1 = [x1 + 7 * Math.cos(n), y1 + 7 * Math.sin(n)];
+  const b2 = [x1 - 7 * Math.cos(n), y1 - 7 * Math.sin(n)];
+  const head = [tip, b1, b2].map(([a, b]) => `${a!.toFixed(1)},${b!.toFixed(1)}`).join(' ');
+  return { path, head };
+}
+---
+
+<svg
+  class="cover-art"
+  viewBox={`0 0 ${W} ${H}`}
+  role="img"
+  aria-label="רחפן בעל ארבעה מדחפים במבנה X, במבט מלמעלה. ליד כל מדחף חץ שמראה את כיוון הסיבוב: שני מדחפים באלכסון אחד מסתובבים עם כיוון השעון, ושניים באלכסון השני נגד כיוון השעון"
+  data-rotors={rotors.length}
+  data-cw={cw}
+  data-ccw={rotors.length - cw}
+>
+  <g class="arms">
+    <line x1={rotors[0]!.x} y1={rotors[0]!.y} x2={rotors[1]!.x} y2={rotors[1]!.y}></line>
+    <line x1={rotors[2]!.x} y1={rotors[2]!.y} x2={rotors[3]!.x} y2={rotors[3]!.y}></line>
+  </g>
+  {
+    rotors.map((r) => {
+      const s = spinArc(r.x, r.y, r.cw);
+      return (
+        <g class={r.cw ? 'rotor cw' : 'rotor ccw'}>
+          <circle class="disk" cx={r.x} cy={r.y} r={rProp}></circle>
+          <circle class="hub" cx={r.x} cy={r.y} r="13"></circle>
+          <path class="spin" d={s.path}></path>
+          <polygon class="spin-head" points={s.head}></polygon>
+        </g>
+      );
+    })
+  }
+  <rect class="body" x={cx - 34} y={cy - 46} width="68" height="92" rx="14"></rect>
+  <polygon class="nose" points={`${cx},${cy - 40} ${cx - 12},${cy - 20} ${cx + 12},${cy - 20}`}></polygon>
+</svg>
+
+<style>
+  .cover-art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    direction: ltr;
+  }
+  .arms line {
+    stroke: var(--ink);
+    stroke-width: 14;
+    stroke-linecap: round;
+  }
+  .disk {
+    fill: var(--accent-soft, color-mix(in srgb, var(--accent) 14%, transparent));
+    stroke: var(--ink-2);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 5;
+  }
+  .hub {
+    fill: var(--ink);
+  }
+  .body {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 3;
+  }
+  .nose {
+    fill: var(--accent);
+  }
+  .spin {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .spin-head {
+    stroke: none;
+  }
+  .cw .spin {
+    stroke: var(--accent);
+  }
+  .cw .spin-head {
+    fill: var(--accent);
+  }
+  .ccw .spin {
+    stroke: var(--ink-2);
+  }
+  .ccw .spin-head {
+    fill: var(--ink-2);
+  }
+</style>
