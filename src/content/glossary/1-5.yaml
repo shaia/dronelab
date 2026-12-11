@@ -1,0 +1,82 @@
+# Terms first defined in lesson 1.5 (safety and law).
+# Facts (.claude/sources/facts-2026-12-11.md, VERIFIED): F7.1 (standard LiPo cell: nominal 3.7 V, at most 4.20 V),
+#   F7.6 ("S" = cells in series), F7.8 (capacity in mAh), F7.14 (long full-charge storage can cause puffing), F12.14
+#   (supervise the charge), F12.16 (Storage mode, about 3.8 V per cell), F12.17 (CONFLICT: how soon to store; worded as
+#   "in the next few days"), F3.6 (EU: the operator registers and displays the number), F3.9 (EU: VLOS or an observer),
+#   F16.7 (Israel: a טיסן is registered except a טיסן זעיר), F16.9 (Israel: direct line of sight, corrective lenses).
+# Numbers: 3.7 V, 4.20 V, 3.8 V (facts above); 650 mAh = 0.65 Ah, 4S → 14.8 V, 9.62 Wh
+#   (npx tsx scripts/lessons/1-5.ts).
+- id: kinetic-energy
+  term: אנרגיה קינטית
+  en: kinetic energy
+  definition: >-
+    האנרגיה שגוף נושא בגלל התנועה שלו: חצי המסה כפול המהירות בריבוע, $E_k = \tfrac{1}{2}mv^2$, בג׳אול ($\mathrm{J}$),
+    כשהמסה בקילוגרמים והמהירות במטרים בשנייה. זו האנרגיה שעוברת בפגיעה. מהירות כפולה נותנת אנרגיה פי ארבעה.
+  symbol: E_k
+  unit: J
+  reject: []
+  lesson: '1.5'
+
+- id: lipo
+  term: סוללת ליתיום-פולימר
+  en: lithium-polymer battery (LiPo)
+  definition: >-
+    סוג הסוללה שמזין רחפנים רבים בתחביב, וגם את הרחפנים בקורס. כל תא רגיל בה הוא בעל מתח נומינלי של $3.7\ \mathrm{V}$ ונטען לכל היותר
+    ל-$4.20\ \mathrm{V}$. גם סוללה קטנה אוגרת אלפי ג׳אול, וסוללה פגועה, נפוחה או חמה עלולה להתלקח; לכן לא טוענים
+    סוללה כזאת, וטוענים רק בהשגחה.
+  reject: []
+  lesson: '1.5'
+
+- id: capacity
+  term: קיבול
+  en: capacity (mAh)
+  definition: >-
+    כמות המטען החשמלי שסוללה מעבירה מטעינה מלאה עד שהיא מתרוקנת, במיליאמפר-שעה (mAh): סוללה של $650$ mAh יכולה לתת
+    $0.65$ אמפר במשך שעה. קיבול אינו אנרגיה: האנרגיה היא הקיבול כפול המתח, ולכן לשתי סוללות עם אותו קיבול ומספר תאים
+    שונה יש אנרגיה שונה.
+  unit: mAh
+  reject: []
+  lesson: '1.5'
+
+- id: nominal-voltage
+  term: מתח נומינלי
+  en: nominal voltage
+  definition: >-
+    המתח הממוצע שתא נותן בזמן פריקה, המספר שבו מחשבים אנרגיה של סוללה. לתא ליתיום-פולימר רגיל הוא $3.7\ \mathrm{V}$,
+    אף שתא מלא מגיע ל-$4.20\ \mathrm{V}$ והמתח יורד ככל שהתא מתרוקן. המתח הנומינלי של סוללה הוא מספר התאים בטור כפול
+    המתח הנומינלי של תא.
+  unit: V
+  reject: []
+  lesson: '1.5'
+
+- id: storage-voltage
+  term: מתח אחסון
+  en: storage voltage
+  definition: >-
+    המתח לתא שאליו מביאים סוללת ליתיום-פולימר שלא תשמש בימים הקרובים: לא מלאה, כי השארה של סוללה מלאה לאורך זמן
+    יכולה לגרום לה להתנפח, ולא ריקה. לתא LiPo רגיל זה בערך $3.8$ וולט; ברוב המטענים יש מצב Storage שמביא את הסוללה
+    למתח הזה. ההוראות של יצרן הסוללה קודמות.
+  unit: V
+  reject: []
+  lesson: '1.5'
+
+- id: line-of-sight
+  term: קו ראייה
+  en: visual line of sight (VLOS)
+  definition: >-
+    מצב שבו המטיס רואה את הרחפן בעיניו, בלי מסך ובלי משקפי וידאו, כל זמן הטיסה. רגולטורים שואלים עליו כי מי שאינו
+    רואה את הרחפן אינו יכול להבחין בכלי טיס אחר או במכשול. באיחוד האירופי, למשל, הקטגוריה הפתוחה דורשת קו ראייה או
+    משקיף שעוזר למטיס; ובתקנות הטיסן בישראל המטיס, או צופה שמסייע לו, צריך לראות את הטיסן בעיניו (מותרות עדשות
+    מתקנות).
+  reject: []
+  lesson: '1.5'
+
+- id: registration
+  term: רישום
+  en: registration
+  definition: >-
+    רישום אצל הרשות של הרחפן או של מי שמפעיל אותו, כדי שאפשר יהיה לקשר כלי טיס שנמצא באוויר לאדם שאחראי לו. מי חייב
+    להירשם, ומתי, משתנה מרגולטור לרגולטור: באיחוד האירופי נרשם המפעיל ומציג את מספר הרישום על הרחפנים שלו; בתקנות הטיסן
+    בישראל טיסן חייב ברישום, חוץ מטיסן זעיר (עד $250$ גרם).
+  reject: []
+  lesson: '1.5'

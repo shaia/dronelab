@@ -1,0 +1,70 @@
+# Terms first defined in lesson 1.4 (flying in the simulator).
+# Facts (.claude/sources/facts-2026-12-11.md, VERIFIED): F5.4 (Betaflight Angle mode: the roll and pitch channels
+#   control the angle between the axis and the vertical), F5.6 (Betaflight "Rate" mode, also called "Acro", is the default
+#   whenever no auto-levelled mode is enabled), F6.1–F6.4 (stick modes 1–4), F9.1–F9.6 (simulators exist; named only in
+#   the lesson, as examples).
+# Numbers: none.
+- id: stick
+  term: מוט
+  en: stick (gimbal stick)
+  definition: >-
+    ידית במשדר שזזה בשני כיוונים: למעלה ולמטה, ושמאלה וימינה. כל כיוון הוא פקודה נפרדת, ולכן שני מוטות נותנים ארבע
+    פקודות.
+  reject: []
+  lesson: '1.4'
+
+- id: channel
+  term: ערוץ
+  en: channel
+  definition: >-
+    פקודה אחת שהמשדר שולח למקלט כל הזמן, למשל המצערת או הגלגול. ברחפן יש לפחות ארבעה ערוצים לטיסה: מצערת, סבסוב, עלרוד
+    וגלגול. בקר הטיסה קורא את הערוצים והמערבל הופך אותם לפקודות מנוע.
+  reject: []
+  lesson: '1.4'
+
+- id: stick-mode
+  term: מצב מוטות
+  en: stick mode (transmitter mode)
+  definition: >-
+    המוסכמה שקובעת איזה מוט נושא איזה ערוץ. יש ארבעה מצבים, 1 עד 4. במצב 2 המוט השמאלי נושא את המצערת ואת הסבסוב,
+    והימני את העלרוד ואת הגלגול; במצב 1 המצערת והעלרוד מתחלפים: השמאלי נושא עלרוד וסבסוב, והימני מצערת וגלגול. זו
+    מוסכמה, לא פיזיקה: בודקים אותה לפני שטסים במשדר או בסימולטור חדש.
+  reject: []
+  lesson: '1.4'
+
+- id: angle-mode
+  term: מצב ייצוב
+  en: angle mode (self-levelling)
+  definition: >-
+    מצב של בקר הטיסה שבו מוטות הגלגול והעלרוד קובעים את זווית ההטיה של הרחפן: מוט באמצע פירושו ״מאוזן״, ומוט מוסט
+    פירושו הטיה קבועה, עד גבול. כשעוזבים את המוטות הרחפן מתיישר מעצמו, אבל ממשיך לנוע במהירות שצבר.
+  reject: []
+  lesson: '1.4'
+
+- id: rate-mode
+  term: מצב קצב
+  en: rate mode (acro mode)
+  definition: >-
+    מצב של בקר הטיסה שבו המוטות קובעים קצב סיבוב: כמה מעלות בשנייה הרחפן מסתובב סביב כל ציר. מוט באמצע פירושו ״אל
+    תסתובב״, ולכן כשעוזבים את המוטות הרחפן נשאר בזווית שבה היה, גם אם הוא מוטה. ב-Betaflight זה מצב ברירת המחדל, שנקרא
+    גם Acro.
+  reject: []
+  lesson: '1.4'
+
+- id: simulator
+  term: סימולטור
+  en: flight simulator
+  definition: >-
+    תוכנה שמחשבת איך רחפן היה זז בתגובה למוטות ומציגה את זה על המסך, כך שאפשר לתרגל טיסה בלי רחפן אמיתי. התרסקות בסימולטור
+    אינה עולה דבר ואינה מסכנת איש. כל סימולטור הוא מודל, ומתנהג רק בקירוב כמו רחפן אמיתי.
+  reject: []
+  lesson: '1.4'
+
+- id: arming
+  term: חימוש
+  en: arming
+  definition: >-
+    הפעולה המכוונת של הטייס שמתירה למנועים להסתובב. לפני החימוש בקר הטיסה אינו מסובב את המנועים, גם אם מזיזים את
+    המצערת; אחרי החימוש המדחפים עלולים להסתובב בכל רגע, ולכן רחפן חמוש מטפלים בו כמו במכונה פועלת.
+  reject: []
+  lesson: '1.4'

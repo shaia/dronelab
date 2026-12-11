@@ -1,0 +1,99 @@
+# Terms first defined in lesson 1.1 (kinds of drone).
+# Facts (.claude/sources/facts-2026-12-11.md, VERIFIED): F1.2 (כטב"ם = כלי טיס בלתי מאויש, unmanned and flown
+#   remotely), F1.4 (the 2024 regulations' titles use כטב"ם קטן and טיסן; read 2026-12-11), F10.1 (multirotor: more than
+#   two horizontally separated lift-generating rotors), F10.3 (fixed wing: lift from air flowing over shaped wings as it
+#   moves forward), F10.4 (helicopter: lift and thrust from horizontally spinning rotors; takes off and lands
+#   vertically, hovers), F10.5 (the tail rotor counters the torque effect; blade-pitch control), F10.6 (VTOL craft need
+#   no runway).
+# Hover and lift are explained from first principles (F10.7 and F10.8 are UNVERIFIED and not cited).
+# Numbers: none.
+- id: drone
+  term: רחפן
+  en: drone
+  definition: >-
+    בקורס הזה: כל כלי טיס שאין בו אדם ושמוטס מרחוק, מכל סוג: רב-רוטור, כנף קבועה, מסוק או רחפן המראה ונחיתה אנכית.
+  reject: []
+  lesson: '1.1'
+
+- id: uav
+  term: כטב"ם
+  en: unmanned aerial vehicle (UAV)
+  definition: >-
+    ראשי תיבות של ״כלי טיס בלתי מאויש״: כלי טיס שאין בו אדם ומוטס מרחוק. בתקנות הטיס בישראל משנת 2024 מופיעים
+    המונחים ״כטב"ם קטן״ ו״טיסן״ (כך בשמות התקנות, כפי שנקראו ב-11 בדצמבר 2026; בדקו את הכלל העדכני).
+  reject: []
+  lesson: '1.1'
+
+- id: rotor
+  term: רוטור
+  en: rotor
+  definition: >-
+    מנוע או ציר, יחד עם הלהבים שהוא מסובב, כיחידה אחת. הלהבים הנטויים דוחפים אוויר, והאוויר דוחף את הרוטור לכיוון
+    ההפוך, גם כשכלי הטיס אינו נע. ברב-רוטור לכל רוטור יש מנוע משלו, והרוטורים מסתובבים במישור אופקי ומרימים אותו;
+    במסוק הרוטור הראשי מרים אותו, ורוטור הזנב, שמסתובב במישור אנכי, דוחף את הזנב הצידה.
+  reject: []
+  lesson: '1.1'
+
+- id: multirotor
+  term: רב-רוטור
+  en: multirotor (multicopter)
+  definition: >-
+    כלי טיס עם יותר משני רוטורים, שנמצאים זה ליד זה במישור אופקי ומרימים אותו. הרוטורים יוצרים את הכוח שמחזיק אותו
+    מהסיבוב של עצמם, ולכן הוא יכול לרחף. ההיגוי שלו נעשה בשינוי מהירות הסיבוב של כל רוטור.
+  reject: []
+  lesson: '1.1'
+
+- id: fixed-wing
+  term: כנף קבועה
+  en: fixed wing
+  definition: >-
+    כלי טיס שמוחזק באוויר בעילוי של כנף שמחוברת לגוף ואינה מסתובבת, כמו מטוס. המנוע והמדחף שלו דוחפים אותו קדימה,
+    והכנף מרימה אותו רק כשאוויר זורם עליה. לכן הוא חייב להמשיך לנוע ואינו יכול לרחף.
+  reject: []
+  lesson: '1.1'
+
+- id: helicopter
+  term: מסוק
+  en: helicopter
+  definition: >-
+    כלי טיס שמוחזק ברוטור ראשי אחד, גדול, שמסתובב מעל הגוף ונותן גם את הכוח שמרים אותו וגם את הכוח שמניע אותו. הוא
+    ממריא ונוחת אנכית ויכול לרחף. רוטור זנב מבטל את הנטייה של הגוף להסתובב נגד כיוון הסיבוב של הרוטור הראשי (מומנט
+    התגובה). ההיגוי שלו נעשה בשינוי הזווית של הלהבים.
+  reject: []
+  lesson: '1.1'
+
+- id: vtol
+  term: המראה ונחיתה אנכית
+  en: vertical take-off and landing (VTOL)
+  definition: >-
+    יכולת להמריא ולנחות בלי מסלול. בקורס, ״רחפן VTOL״ הוא כלי טיס שיש לו גם כנף וגם רוטורים שמרימים אותו: במהירות
+    נמוכה ובריחוף הרוטורים נושאים את המשקל, ובשיוט, טיסה ישרה במהירות קבועה, הכנף.
+  reject: []
+  lesson: '1.1'
+
+- id: hover
+  term: ריחוף
+  en: hover
+  definition: >-
+    עמידה במקום באוויר שקט, מעל נקודה אחת, בלי לנוע קדימה. אפשרית רק לכלי טיס שמוחזק בכוח שאינו צריך תנועה, כמו כוח
+    של רוטורים. ריחוף עולה אנרגיה כל הזמן, כי הרוטורים מאיצים אוויר כלפי מטה בלי הפסקה.
+  reject: []
+  lesson: '1.1'
+
+- id: lift
+  term: עילוי
+  en: lift
+  definition: >-
+    הכוח שכנף יוצרת כשאוויר זורם עליה: הכנף מסיטה את האוויר כלפי מטה, והאוויר דוחף אותה כלפי מעלה. בלי זרימה אין
+    עילוי. כשזווית הכנף קבועה, העילוי גדל בקירוב כמו ריבוע מהירות האוויר: בחצי מהמהירות, רבע מהעילוי.
+  reject: []
+  lesson: '1.1'
+
+- id: endurance
+  term: סבולת
+  en: endurance (flight time)
+  definition: >-
+    כמה זמן כלי טיס יכול להישאר באוויר על סוללה אחת (או על מכל דלק אחד). היא תלויה בכמה אנרגיה הוא נושא ובכמה הספק
+    הוא צריך כדי להחזיק את עצמו ולנוע.
+  reject: []
+  lesson: '1.1'

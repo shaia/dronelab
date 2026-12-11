@@ -11,12 +11,15 @@
 
 הפלטפורמה לקוחה מהקורס quantum1lab (Astro 7, Preact, MDX ו-KaTeX, בעיצוב של "ספר חי"), בלי התוכן שלו.
 
-**מצב:** הפלטפורמה מוכנה; מפת הקורס, מנוע הפיזיקה ופרק 1 בכתיבה.
+**מצב:** הפלטפורמה, מפת הקורס (16 פרקים, 94 שיעורים), מנוע הפיזיקה ופרק 1 כולו מוכנים: חמישה שיעורים עם שישה איורים
+חיים (סוגי רחפנים, האנטומיה, המערבל, סימולטור טיסה, אנרגיה וסיכון, ושאלות החוק), בנקי שאלות, חוברות עבודה, שאלות חזרה,
+שאלות מבחן וסיכום. כל שיעור עבר בדיקה פיזיקלית עצמאית וקריאה של לומד מתחיל. סרטונים ושאלות אתגר ממתינים למקור מאומת.
 
 ```powershell
 npm install
 npm run dev            # http://localhost:4321
 npx vitest run         # unit and physics tests (from PowerShell, cwd with an uppercase drive letter)
+npx tsx scripts/drone-facts.ts   # the model craft's computed numbers; scripts/lessons/*.ts per lesson
 npm run lint:content   # schemas, TeX, objectives, question-bank completeness
 npm run check          # astro check
 npm run build          # static site -> dist/
