@@ -56,15 +56,16 @@ export interface Palette {
   deltaBand: string;
   pointIn: string;
   pointOut: string;
-  /** quantum colour code (tokens.css): energy level (dashed), Re ψ (solid), Im ψ (dashed), |ψ|² line and fill,
-   *  classically forbidden hatching, classical reference (dotted) */
-  level: string;
-  psiRe: string;
-  psiIm: string;
-  density: string;
-  densityFill: string;
-  forbidden: string;
-  classical: string;
+  /** drone colour code (tokens.css): thrust (straight arrows), torque (arc arrows), clockwise rotor (filled),
+   *  counter-clockwise rotor (hollow), power path (thick solid), signal path (thin dashed), flown track, target */
+  thrust: string;
+  torque: string;
+  rotorCw: string;
+  rotorCcw: string;
+  power: string;
+  signal: string;
+  track: string;
+  target: string;
   fontHand: string;
   fontUi: string;
 }
@@ -98,13 +99,14 @@ export function readPalette(el: Element): Palette {
     deltaBand: g('--delta-band'),
     pointIn: g('--point-in'),
     pointOut: g('--point-out'),
-    level: g('--level'),
-    psiRe: g('--psi-re'),
-    psiIm: g('--psi-im'),
-    density: g('--density'),
-    densityFill: g('--density-fill'),
-    forbidden: g('--forbidden'),
-    classical: g('--classical'),
+    thrust: g('--thrust'),
+    torque: g('--torque'),
+    rotorCw: g('--rotor-cw'),
+    rotorCcw: g('--rotor-ccw'),
+    power: g('--power'),
+    signal: g('--signal'),
+    track: g('--track'),
+    target: g('--target'),
     fontHand: g('--font-hand'),
     fontUi: g('--font-ui'),
   };
