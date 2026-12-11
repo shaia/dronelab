@@ -386,9 +386,8 @@ for (const c of chapters.filter((c) => bankChapters.has(c.n))) {
   for (const level of ['basic', 'mid', 'exam']) {
     if (review.length && !review.some((q) => (q.level ?? 'basic') === level)) fail(where, `chapter ${c.n} has no ${level} review question`, true);
   }
-  // the core review leaves enrichment lessons out (a core question never relies on one), except in a beyondSyllabus
-  // chapter, whose lessons are all outside the core anyway
-  for (const l of c.lessons.filter((l) => c.beyondSyllabus || !l.enrichment)) {
+  // the core review leaves optional (enrichment) lessons out: a core question never relies on one
+  for (const l of c.lessons.filter((l) => !l.enrichment)) {
     if (review.length && !review.some((q) => q.objectives.some((o) => o.startsWith(`OBJ-${l.id}-`)))) fail(where, `no review question of chapter ${c.n} touches lesson ${l.id}`, true);
   }
   if (review.length && !review.some((q) => new Set(q.objectives.map((o) => o.match(/^OBJ-(\d+\.\d+)-/)?.[1])).size > 1)) {
@@ -461,8 +460,13 @@ function mdxMathProblems(body: string): string[] {
  * A postulate (הנחה) is stated, not proved; every other kind is proved (**הוכחה**) or derived (**גזירה**).
  */
 const NUMBERED = /\*\*(למה|טענה|משפט|מסקנה|תוצאה|הנחה)\s+(\d+\.\d+\.\d+[א-ת]?)/g;
-/** Chapters whose lessons need no numbered results: the mathematical toolbox (0) and the historical experiments (1). */
-const NO_RESULT_MINIMUM = new Set([0, 1]);
+/**
+ * Only `theory` chapters (src/course.ts) owe derived results and derivation tasks: practice and build chapters teach
+ * procedures, where "derive" is not the habit being built.
+ */
+const isTheory = (chapterNo: number) => chapters.find((c) => c.n === chapterNo)?.kind === 'theory';
+/** Parts the course waits on an outside source for (a verified video, a sourced challenge): listed, never a failure. */
+const awaitingSources: string[] = [];
 /** Words that stand in for an argument. */
 const HAND_WAVE = /ברור ש|קל לראות|באופן דומה|מובן מאליו/;
 /** A proof task in a worked example or a workbook problem. */
@@ -496,7 +500,11 @@ for (const l of lessons) {
     if (joined || /[.?!:]\s+\([א-ח]\)\s/.test(line)) fail(l.file, `body line ${i + 1}: a part (א)/(ב) joins the previous paragraph; start it on its own line after a blank line`);
   });
   const blocks =[...l.body.matchAll(/<(Hook|Predict|Explore|Explain|Example|Check|Watch|Summary)\b/g)].map((m) => m[1]);
-  for (const b of TEMPLATE) if (!blocks.includes(b)) fail(l.file, `lesson template: missing <${b}>`, true);
+  for (const b of TEMPLATE) {
+    if (blocks.includes(b)) continue;
+    if (b === 'Watch') awaitingSources.push(`${l.file}: no <Watch> yet (needs a video verified by /curate-videos)`);
+    else fail(l.file, `lesson template: missing <${b}>`, true);
+  }
   let last = -1;
   for (const b of blocks) {
     const i = TEMPLATE.indexOf(b);
@@ -543,13 +551,13 @@ for (const l of lessons) {
   });
   const chapterNo = Number(l.id.split('.')[0]);
   const proved = results.filter((m) => m[1] !== 'הנחה').length;
-  if (!NO_RESULT_MINIMUM.has(chapterNo) && proved < 2) fail(l.file, `${proved} proved or derived results (משפט / טענה / תוצאה ${l.id}.k): a lesson proves or derives at least 2`, true);
+  if (isTheory(chapterNo) && proved < 2) fail(l.file, `${proved} proved or derived results (משפט / טענה / תוצאה ${l.id}.k): a lesson proves or derives at least 2`, true);
   for (const m of theory.matchAll(/\*\*(למה|טענה|משפט|תוצאה)\s*[.:(]/g)) fail(l.file, `an unnumbered **${m[1]}**: number every result (${m[1]} ${l.id}.k)`);
   for (const [i, line] of l.body.split('\n').entries()) if (HAND_WAVE.test(line)) fail(l.file, `body line ${i + 1}: "${line.match(HAND_WAVE)![0]}" stands in for an argument`);
   // Derivation-first practice: at least 2 of the worked examples ask to prove, derive or show.
   const examplePrompts = [...l.body.matchAll(/<Example\s+id="[^"]+"[^>]*>([\s\S]*?)<Solution>/g)].map((m) => m[1]);
   const proofExamples = examplePrompts.filter((t) => PROOF_TASK.test(t)).length;
-  if (examplePrompts.length >= 6 && proofExamples < 2) fail(l.file, `${proofExamples} of the worked examples ask to prove or derive (הוכיחו / הפריכו / גזרו / הראו); at least 2`, true);
+  if (isTheory(chapterNo) && examplePrompts.length >= 6 && proofExamples < 2) fail(l.file, `${proofExamples} of the worked examples ask to prove or derive (הוכיחו / הפריכו / גזרו / הראו); at least 2`, true);
   // Lessons sort by `order`; a renumbering once changed ids and left the old orders behind.
   if (l.order !== n) fail(l.file, `order: ${l.order} does not match the lesson number ${l.id}`);
   // Every worked example states its idea before the proof or the computation: the habit the course exists to build.
@@ -587,7 +595,8 @@ for (const { file, data } of workbooks) {
   const practice = data.practice ?? [];
   const challenge = data.challenge ?? [];
   if (practice.length !== 10) fail(file, `${practice.length} practice problems (a workbook has 10)`, true);
-  if (challenge.length !== 2) fail(file, `${challenge.length} challenge problems (a workbook has 2)`, true);
+  if (challenge.length > 2) fail(file, `${challenge.length} challenge problems (a workbook has at most 2)`);
+  else if (challenge.length < 2) awaitingSources.push(`${file}: ${challenge.length} of 2 challenge problems (each needs a source opened in the session)`);
   for (const level of ['basic', 'mid', 'exam']) {
     const k = practice.filter((p) => p.level === level).length;
     if (k < 2) fail(file, `only ${k} practice problem(s) at level ${level} (aim for 3 basic, 4 mid, 3 exam)`, true);
@@ -595,7 +604,7 @@ for (const { file, data } of workbooks) {
   if (practice.filter((p) => p.qualitative).length < 3) fail(file, 'fewer than 3 qualitative practice problems', true);
   // Derivation-first practice: at least 3 of the 10 practice problems ask to prove, derive or show.
   const proofProblems = practice.filter((p) => PROOF_TASK.test(p.prompt)).length;
-  if (practice.length && proofProblems < 3) fail(file, `${proofProblems} practice problems ask to prove or derive (הוכיחו / הפריכו / גזרו / הראו); at least 3`, true);
+  if (isTheory(Number(data.lesson.split('.')[0])) && practice.length && proofProblems < 3) fail(file, `${proofProblems} practice problems ask to prove or derive (הוכיחו / הפריכו / גזרו / הראו); at least 3`, true);
   for (const item of [...practice, ...challenge]) {
     const text = [item.prompt, ...(item.solution ?? []).map((s) => s.text)].join('\n');
     if (HAND_WAVE.test(text)) fail(`${file} ${item.id}`, `"${text.match(HAND_WAVE)![0]}" stands in for an argument`);
@@ -790,6 +799,12 @@ if (unfinished.length && !onlyFile) {
   console.log(`lint-content: ${unfinished.length} lesson(s) in chapters without a summary still lack worked examples or a workbook:
 `);
   for (const u of unfinished) console.log(`  • ${u}`);
+  console.log('');
+}
+if (awaitingSources.length && !onlyFile) {
+  console.log(`lint-content: ${awaitingSources.length} part(s) await an outside source:
+`);
+  for (const a of awaitingSources) console.log(`  • ${a}`);
   console.log('');
 }
 if (problems.length) {

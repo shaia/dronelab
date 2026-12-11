@@ -37,8 +37,8 @@ const [ch, n] = id.split('.');
         {subtitle && <p class="lesson-sub">{subtitle}</p>}
         <p class="lesson-meta">
           <span class="chip">כ-{minutes} דקות</span>
-          {chapter?.beyondSyllabus && <span class="chip">מעבר לסילבוס</span>}
-          {enrichment && <span class="chip">העשרה</span>}
+          {chapter?.track === 'advanced' && <span class="chip">מסלול מתקדם</span>}
+          {enrichment && <span class="chip">רשות</span>}
         </p>
       </div>
       <section class="objectives" aria-labelledby="obj-h">

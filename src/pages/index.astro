@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import { chaptersWithQuestions } from '~/assessment/bank';
 import BaseLayout from '~/layouts/BaseLayout.astro';
 import CoverArt from '~/ui/CoverArt.astro';
-import { chapters, lessonSlug } from '~/course';
+import { TRACK_LABEL, chapters, lessonSlug, type Track } from '~/course';
 import { pageExists, url } from '~/lib/url';
 import { chaptersWithSummary } from '~/lib/companions';
 import '~/styles/lesson.css';
@@ -15,6 +15,7 @@ const withPractice = new Set(await chaptersWithQuestions());
 const withSummary = await chaptersWithSummary();
 const firstLesson = chapters.flatMap((c) => c.lessons).find((l) => written.has(l.id));
 const firstPractice = chapters.find((c) => withPractice.has(c.n))?.n;
+const TRACKS: Track[] = ['core', 'advanced'];
 ---
 
 <BaseLayout title="בונים רחפנים — ספר לימוד חי">
@@ -46,56 +47,64 @@ const firstPractice = chapters.find((c) => withPractice.has(c.n))?.n;
 
     <section class="sheet toc" aria-labelledby="toc-h">
       <h2 id="toc-h">תוכן העניינים</h2>
-      <ol class="chapters">
-        {
-          chapters.map((c) => (
-            <li class="chapter">
-              <div class="chapter-head">
-                <span class="chapter-n">{c.n}</span>
-                <div>
-                  <h3>
-                    {c.title}
-                    {c.beyondSyllabus && <span class="chip">מעבר לסילבוס</span>}
-                  </h3>
-                  <p>{c.blurb}</p>
-                </div>
-              </div>
-              <ol class="lessons">
-                {c.lessons.map((l) => (
-                  <li data-lesson-id={l.id} class={written.has(l.id) ? 'written' : 'planned'}>
-                    {written.has(l.id) ? (
-                      <a href={url(`lessons/${lessonSlug(l.id)}/`)}>
-                        <span class="l-id ltr">{l.id}</span>
-                        <span class="l-title">{l.title}</span>
-                        <span class="l-mark" aria-hidden="true" />
-                      </a>
-                    ) : withPractice.has(c.n) ? (
-                      <a class="soon" href={url(`practice/ch${c.n}/#pl-${lessonSlug(l.id)}`)}>
-                        <span class="l-id ltr">{l.id}</span>
-                        <span class="l-title">{l.title}</span>
-                        <span class="chip">בינתיים: שאלות</span>
-                      </a>
-                    ) : (
-                      <span class="soon">
-                        <span class="l-id ltr">{l.id}</span>
-                        <span class="l-title">{l.title}</span>
-                        <span class="chip">בקרוב</span>
-                      </span>
+      {
+        TRACKS.map((track) => (
+          <div class="track" data-track={track}>
+            <h3 class="track-h">{TRACK_LABEL[track]}</h3>
+            <ol class="chapters">
+              {
+                chapters.filter((c) => c.track === track).map((c) => (
+                  <li class="chapter">
+                    <div class="chapter-head">
+                      <span class="chapter-n">{c.n}</span>
+                      <div>
+                        <h4>
+                          {c.title}
+                          {c.build && <span class="chip build-chip">בנייה {c.build.n}: {c.build.title}</span>}
+                          {c.kind === 'project' && <span class="chip">פרויקט</span>}
+                        </h4>
+                        <p>{c.blurb}</p>
+                      </div>
+                    </div>
+                    <ol class="lessons">
+                      {c.lessons.map((l) => (
+                        <li data-lesson-id={l.id} class={written.has(l.id) ? 'written' : 'planned'}>
+                          {written.has(l.id) ? (
+                            <a href={url(`lessons/${lessonSlug(l.id)}/`)}>
+                              <span class="l-id ltr">{l.id}</span>
+                              <span class="l-title">{l.title}</span>
+                              <span class="l-mark" aria-hidden="true" />
+                            </a>
+                          ) : withPractice.has(c.n) ? (
+                            <a class="soon" href={url(`practice/ch${c.n}/#pl-${lessonSlug(l.id)}`)}>
+                              <span class="l-id ltr">{l.id}</span>
+                              <span class="l-title">{l.title}</span>
+                              <span class="chip">בינתיים: שאלות</span>
+                            </a>
+                          ) : (
+                            <span class="soon">
+                              <span class="l-id ltr">{l.id}</span>
+                              <span class="l-title">{l.title}</span>
+                              <span class="chip">בקרוב</span>
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                    {withPractice.has(c.n) && (
+                      <p class="chapter-tools">
+                        <a class="btn" href={url(`practice/ch${c.n}/`)}>דף תרגול</a>
+                        <a class="btn" href={url(`test/ch${c.n}/`)}>מבחן פרק</a>
+                        {withSummary.has(c.n) && <a class="btn" href={url(`summary/ch${c.n}/`)}>סיכום הפרק</a>}
+                      </p>
                     )}
                   </li>
-                ))}
-              </ol>
-              {withPractice.has(c.n) && (
-                <p class="chapter-tools">
-                  <a class="btn" href={url(`practice/ch${c.n}/`)}>דף תרגול</a>
-                  <a class="btn" href={url(`test/ch${c.n}/`)}>מבחן פרק</a>
-                  {withSummary.has(c.n) && <a class="btn" href={url(`summary/ch${c.n}/`)}>סיכום הפרק</a>}
-                </p>
-              )}
-            </li>
-          ))
-        }
-      </ol>
+                ))
+              }
+            </ol>
+          </div>
+        ))
+      }
     </section>
   </div>
 </BaseLayout>
@@ -122,6 +131,15 @@ const firstPractice = chapters.find((c) => withPractice.has(c.n))?.n;
     gap: 24px;
     align-items: center;
     min-height: 420px;
+  }
+  .track-h {
+    font: 600 1.05rem var(--font-ui);
+    color: var(--accent);
+    margin: 1.6em 0 0.4em;
+    letter-spacing: 0.02em;
+  }
+  .track:first-of-type .track-h {
+    margin-top: 0.6em;
   }
   .cover h1 {
     font-size: clamp(2.6rem, 6vw, 4rem);
@@ -169,8 +187,9 @@ const firstPractice = chapters.find((c) => withPractice.has(c.n))?.n;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--rule);
   }
-  .chapter-head h3 {
+  .chapter-head h4 {
     margin: 0;
+    font-size: 1.2rem;
   }
   .chapter-head p {
     margin: 0;

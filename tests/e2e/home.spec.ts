@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { chapters } from '../../src/course';
+import { TRACK_LABEL, chapters } from '../../src/course';
 
 test.describe('the home page', () => {
   test('lists every chapter and lesson of the course map, in Hebrew RTL', async ({ page }) => {
@@ -8,6 +8,16 @@ test.describe('the home page', () => {
     await expect(page.locator('h1')).toHaveText('בונים רחפנים');
     await expect(page.locator('.chapters > li.chapter')).toHaveCount(chapters.length);
     await expect(page.locator('[data-lesson-id]')).toHaveCount(chapters.flatMap((c) => c.lessons).length);
+  });
+
+  test('the contents are split into the core path and the advanced track, each chapter in its own', async ({ page }) => {
+    await page.goto('/');
+    for (const track of ['core', 'advanced'] as const) {
+      const section = page.locator(`.track[data-track="${track}"]`);
+      await expect(section.locator('.track-h')).toHaveText(TRACK_LABEL[track]);
+      await expect(section.locator('.chapters > li.chapter')).toHaveCount(chapters.filter((c) => c.track === track).length);
+    }
+    await expect(page.locator('.build-chip')).toHaveCount(chapters.filter((c) => c.build).length);
   });
 
   test('the cover: a quad in X layout, diagonal rotors spinning the same way', async ({ page }) => {
