@@ -1,0 +1,7 @@
+---
+/** Lesson-1.1 figure: <Spread figure={DroneTypes} figureProps={{…}}>. The API is in the header of DroneTypes.tsx. */
+import DroneTypes, { type DroneTypesProps } from './DroneTypes';
+type Props = DroneTypesProps;
+---
+
+<DroneTypes client:visible {...Astro.props} />

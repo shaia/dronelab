@@ -1,0 +1,57 @@
+---
+/**
+ * Test-only page: mounts QuadMixer outside any lesson, so the e2e spec and the visual check can drive it before the
+ * lessons exist. Linked from nowhere. The text steps are wired only with ?steps in the URL.
+ * Figure ids: fig-dev-qm-<key>, key one of sticks, direct, sport.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Spread from '~/components/Spread.astro';
+import Step from '~/components/Step.astro';
+import QuadMixer from '~/sims/QuadMixer.astro';
+import '~/styles/lesson.css';
+
+interface Fig {
+  key: string;
+  title: string;
+  props: Record<string, unknown>;
+  step: Record<string, unknown>;
+}
+
+const figs: Fig[] = [
+  { key: 'sticks', title: 'פקודות דרך המערבל', props: { mode: 'sticks', tasks: ['hover', 'saturate'] }, step: { throttle: 0.5, roll: 0.3 } },
+  { key: 'direct', title: 'כל מנוע בנפרד', props: { mode: 'direct', modes: ['direct'], motors: [0.49, 0.49, 0.49, 0.49], tasks: ['roll-right', 'pure-yaw'] }, step: { motors: [0.55, 0.43, 0.43, 0.55] } },
+  { key: 'sport', title: 'רחפן הספורט לדוגמה', props: { craft: 'sport', throttle: 0.2 }, step: { yaw: 0.6 } },
+];
+---
+
+<BaseLayout title="איור המערבל (בדיקה)" description="דף בדיקה של איור המערבל">
+  <article class="lesson">
+    <header class="sheet">
+      <h1>איור המערבל: דף בדיקה</h1>
+      <p>הדף הזה אינו חלק מהקורס: הוא מציג את איור המערבל של שיעור 1.3 לבדיקות אוטומטיות ולבדיקה חזותית.</p>
+    </header>
+
+    {
+      figs.map((f) => (
+        <Spread
+          fig={`fig-dev-qm-${f.key}`}
+          n={`מ-${f.key}`}
+          caption={`רחפן במבנה X במבט מלמעלה: ${f.title}. המומנטים מראים לאן הרחפן יתחיל להסתובב, לא את התנועה עצמה.`}
+          figure={QuadMixer}
+          figureProps={f.props}
+        >
+          <h2>{f.title}</h2>
+          <Step fig={`fig-dev-qm-${f.key}`} set={f.step}>
+            שלב א: <code dir="ltr" style="word-break: break-all">{JSON.stringify(f.step)}</code>.
+          </Step>
+        </Spread>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import { initStepObserver } from '~/ui/steps';
+  // the steps drive the figures only on request (?steps): scrolling past them would otherwise reset a figure under test
+  if (location.search.includes('steps')) initStepObserver();
+</script>

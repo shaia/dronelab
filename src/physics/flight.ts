@@ -18,7 +18,9 @@
  *       ω_cmd(roll, pitch) = k_angle·(target − current), using the ZYX angles (a small-angle law); yaw stays a rate.
  *   Integrated with RK4 (ode.ts) at a fixed step.
  * Boundary: the ground is z = 0 (altitude 0). On contact the craft stops: z is clamped to 0, vertical speed to ≥ 0
- *   upward, and while thrust is below weight the horizontal speed and the rates are zeroed (it sits on the ground).
+ *   upward. Unless the vertical part of the thrust, T·cos(tilt), beats the weight with the craft tilted less than 60°,
+ *   it rests there: speed and rates zeroed, set level with its heading kept (it sits on its landing gear, or has
+ *   crashed: a tilted touchdown stops instead of sliding).
  *   The quaternion is renormalised after each step.
  * Ignored: rotor dynamics, the real moment of inertia, aerodynamic drag's dependence on speed squared and on
  *   attitude, ground effect, wind (a constant wind can be added as a drift of the air), battery sag, crash damage.
@@ -31,7 +33,7 @@
 import type { Vec3 } from '~/math/vec';
 import { G0 } from './constants';
 import { rk4Step } from './ode';
-import { type Quat, IDENTITY, qdot, qnormalize, rotate, toEuler } from './attitude';
+import { type Quat, IDENTITY, fromEuler, qdot, qnormalize, rotate, toEuler } from './attitude';
 
 export interface FlightParams {
   /** mass, kg */
@@ -71,6 +73,9 @@ export interface FlightCommand {
   /** wind, m/s in NED: drag acts on the airspeed v − wind */
   wind?: Vec3;
 }
+
+/** cos of the largest tilt (60°) at which the craft can still lift off the ground */
+export const MAX_TAKEOFF_COS_TILT = 0.5;
 
 export const restState = (): FlightState => ({ t: 0, pos: [0, 0, 0], vel: [0, 0, 0], q: IDENTITY, omega: [0, 0, 0] });
 
@@ -113,12 +118,19 @@ export function step(state: FlightState, cmd: FlightCommand, p: FlightParams, dt
   let next = unpack(state.t + dt, rk4Step(f, state.t, pack(state), dt));
   next = { ...next, q: qnormalize(next.q) };
   if (next.pos[2] >= 0) {
-    const onGround = T < p.mass * g;
+    // it leaves the ground only if the VERTICAL part of the thrust beats the weight and it is not tipped over;
+    // anything else that touches the ground (a landing, a tilted crash) stops there
+    const cosTilt = rotate(next.q, [0, 0, 1])[2];
+    const lifting = cosTilt > MAX_TAKEOFF_COS_TILT && T * cosTilt > p.mass * g * (1 + 1e-9);
+    const onGround = !lifting;
+    // resting on its landing gear, the craft sits level and keeps only its heading
+    const yaw = toEuler(next.q).yaw;
     next = {
       ...next,
       pos: [next.pos[0], next.pos[1], 0],
       vel: onGround ? [0, 0, 0] : [next.vel[0], next.vel[1], Math.min(0, next.vel[2])],
       omega: onGround ? [0, 0, 0] : next.omega,
+      q: onGround ? fromEuler(0, 0, yaw) : next.q,
     };
   }
   return next;

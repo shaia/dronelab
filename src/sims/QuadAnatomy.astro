@@ -1,0 +1,7 @@
+---
+/** Lesson-1.2 figure: <Spread figure={QuadAnatomy} figureProps={{…}}>. The API is in the header of QuadAnatomy.tsx. */
+import QuadAnatomy, { type QuadAnatomyProps } from './QuadAnatomy';
+type Props = QuadAnatomyProps;
+---
+
+<QuadAnatomy client:visible {...Astro.props} />

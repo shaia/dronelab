@@ -1,0 +1,57 @@
+---
+/**
+ * Test-only page: mounts QuadAnatomy outside any lesson, so the e2e spec and the visual check can drive it before the
+ * lessons exist. Linked from nowhere. The text steps are wired only with ?steps in the URL.
+ * Figure ids: fig-dev-qa-<key>, key one of assembled, exploded, tracing.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Spread from '~/components/Spread.astro';
+import Step from '~/components/Step.astro';
+import QuadAnatomy from '~/sims/QuadAnatomy.astro';
+import '~/styles/lesson.css';
+
+interface Fig {
+  key: string;
+  title: string;
+  props: Record<string, unknown>;
+  step: Record<string, unknown>;
+}
+
+const figs: Fig[] = [
+  { key: 'assembled', title: 'מורכב, עם נתיב החשמל', props: { path: 'power', tasks: ['find-fc'] }, step: { highlight: 'fc', path: 'signal', exploded: 0.5 } },
+  { key: 'exploded', title: 'מפורק, עם נתיב האות', props: { path: 'signal', exploded: 0.9 }, step: { exploded: 0, highlight: 'rx' } },
+  { key: 'tracing', title: 'מעקב אחרי נתיב', props: { trace: 'power', exploded: 0.25, tasks: ['trace-power', 'trace-signal', 'find-fc'] }, step: { trace: 'signal', path: 'power' } },
+];
+---
+
+<BaseLayout title="איור האנטומיה (בדיקה)" description="דף בדיקה של איור האנטומיה של רחפן">
+  <article class="lesson">
+    <header class="sheet">
+      <h1>איור האנטומיה: דף בדיקה</h1>
+      <p>הדף הזה אינו חלק מהקורס: הוא מציג את איור האנטומיה של שיעור 1.2 לבדיקות אוטומטיות ולבדיקה חזותית.</p>
+    </header>
+
+    {
+      figs.map((f) => (
+        <Spread
+          fig={`fig-dev-qa-${f.key}`}
+          n={`א-${f.key}`}
+          caption={`רחפן במבנה X במבט מלמעלה: ${f.title}. האיור סכמטי: המיקומים והגדלים אינם בקנה מידה.`}
+          figure={QuadAnatomy}
+          figureProps={f.props}
+        >
+          <h2>{f.title}</h2>
+          <Step fig={`fig-dev-qa-${f.key}`} set={f.step}>
+            שלב א: <code dir="ltr" style="word-break: break-all">{JSON.stringify(f.step)}</code>.
+          </Step>
+        </Spread>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import { initStepObserver } from '~/ui/steps';
+  // the steps drive the figures only on request (?steps): scrolling past them would otherwise reset a figure under test
+  if (location.search.includes('steps')) initStepObserver();
+</script>

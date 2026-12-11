@@ -1,0 +1,7 @@
+---
+/** Lesson-1.4 figure: <Spread figure={FlightSim} figureProps={{…}}>. The API is in the header of FlightSim.tsx. */
+import FlightSim, { type FlightSimProps } from './FlightSim';
+type Props = FlightSimProps;
+---
+
+<FlightSim client:visible {...Astro.props} />

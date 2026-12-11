@@ -1,7 +1,7 @@
 /** Limits and boundaries: saturation, expo, the ground, angle mode's levelling, stick signs. */
 import { describe, expect, it } from 'vitest';
 import { G0 } from '~/physics/constants';
-import { toEuler } from '~/physics/attitude';
+import { fromEuler, toEuler } from '~/physics/attitude';
 import { type FlightParams, type FlightState, altitude, restState, step } from '~/physics/flight';
 import { makeQuad, mix } from '~/physics/quad';
 import { channels, rateCurve } from '~/physics/sticks';
@@ -16,6 +16,17 @@ describe('the mixer at its limits', () => {
     expect(Math.max(...high.motors)).toBe(1);
     const fine = mix({ throttle: 0.5, roll: 0.2, pitch: -0.2, yaw: 0.1 }, geom);
     expect(fine.saturated.some(Boolean)).toBe(false);
+  });
+
+  it('clips at zero too: a big command at low throttle cannot slow a motor below stopped, so total thrust rises', () => {
+    const geom = makeQuad('x', 0.03);
+    const low = mix({ throttle: 0.05, roll: 0.4, pitch: 0, yaw: 0 }, geom);
+    // the slow side asks for 0.05 − 0.1 = −0.05: clipped to 0 and reported
+    expect(Math.min(...low.raw)).toBeCloseTo(-0.05, 12);
+    expect(Math.min(...low.motors)).toBe(0);
+    expect(low.saturated.filter(Boolean)).toHaveLength(2);
+    const sum = low.motors.reduce((a, b) => a + b, 0);
+    expect(sum).toBeCloseTo(0.3, 12); // 2 × 0.15 + 2 × 0, against 4 × 0.05 = 0.2 asked
   });
 });
 
@@ -47,6 +58,35 @@ describe('the ground', () => {
     for (let i = 0; i < 240; i++) s = step(s, { throttle: 0.2, rates: [0, 0, 0], mode: 'rate' }, P, 1 / 240);
     expect(altitude(s)).toBe(0);
     expect(s.vel).toEqual([0, 0, 0]);
+  });
+});
+
+describe('a tilted touchdown', () => {
+  it('stops instead of sliding, even at hover throttle (only the vertical part of the thrust holds it up)', () => {
+    // rate mode, 35° of roll, 1 m up, throttle exactly at hover: it sinks and drifts east until it touches down
+    let s: FlightState = { ...restState(), pos: [0, 0, -1] as const, q: fromEuler((35 * Math.PI) / 180, 0, 0) };
+    const hold = (P.mass * G0) / P.maxThrust;
+    for (let i = 0; i < 8 * 240; i++) s = step(s, { throttle: hold, rates: [0, 0, 0], mode: 'rate' }, P, 1 / 240);
+    expect(altitude(s)).toBe(0);
+    expect(s.vel).toEqual([0, 0, 0]);
+    expect(Math.abs(toEuler(s.q).roll)).toBeLessThan(1e-12);
+  });
+
+  it('a level craft lifts off once the throttle is above hover', () => {
+    let s = restState();
+    const hold = (P.mass * G0) / P.maxThrust;
+    for (let i = 0; i < 240; i++) s = step(s, { throttle: hold * 1.1, rates: [0, 0, 0], mode: 'rate' }, P, 1 / 240);
+    expect(altitude(s)).toBeGreaterThan(0.1);
+  });
+});
+
+describe('drag', () => {
+  it('with no thrust tilt, horizontal speed decays as e^(−ct): every glide number in lesson 1.4 rests on this', () => {
+    let s: FlightState = { ...restState(), pos: [0, 0, -100] as const, vel: [3, 0, 0] as const };
+    const hold = (P.mass * G0) / P.maxThrust;
+    const t = 2;
+    for (let i = 0; i < t * 240; i++) s = step(s, { throttle: hold, rates: [0, 0, 0], mode: 'rate' }, P, 1 / 240);
+    expect(Math.abs(s.vel[0] / (3 * Math.exp(-P.drag * t)) - 1)).toBeLessThan(1e-9);
   });
 });
 

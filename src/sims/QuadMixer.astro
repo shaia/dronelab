@@ -1,0 +1,7 @@
+---
+/** Lesson-1.3 figure: <Spread figure={QuadMixer} figureProps={{…}}>. The API is in the header of QuadMixer.tsx. */
+import QuadMixer, { type QuadMixerProps } from './QuadMixer';
+type Props = QuadMixerProps;
+---
+
+<QuadMixer client:visible {...Astro.props} />

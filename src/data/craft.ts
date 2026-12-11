@@ -24,6 +24,9 @@ export interface Craft {
   kappa: number;
   /** propeller diameter, m */
   propDiameter: number;
+  /** mass of one propeller, kg, and its speed at full throttle, rpm (hypothetical, for the energy comparison) */
+  propMass: number;
+  maxRpm: number;
   /** battery: cells in series and capacity */
   cells: number;
   mAh: number;
@@ -41,6 +44,8 @@ export const CRAFT: Record<CraftId, Craft> = {
     maxThrustPerMotor: 0.15,
     kappa: 0.01,
     propDiameter: 0.031,
+    propMass: 0.0003,
+    maxRpm: 30_000,
     cells: 1,
     mAh: 300,
   },
@@ -53,6 +58,8 @@ export const CRAFT: Record<CraftId, Craft> = {
     maxThrustPerMotor: 3,
     kappa: 0.015,
     propDiameter: 0.0889,
+    propMass: 0.003,
+    maxRpm: 30_000,
     cells: 4,
     mAh: 650,
   },

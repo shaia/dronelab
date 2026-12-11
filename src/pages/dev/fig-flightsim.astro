@@ -1,0 +1,57 @@
+---
+/**
+ * Test-only page: mounts FlightSim outside any lesson, so the e2e spec and the visual check can drive it before the
+ * lessons exist. Linked from nowhere. The text steps are wired only with ?steps in the URL.
+ * Figure ids: fig-dev-fs-<key>, key one of angle, rate, fig8.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Spread from '~/components/Spread.astro';
+import Step from '~/components/Step.astro';
+import FlightSim from '~/sims/FlightSim.astro';
+import '~/styles/lesson.css';
+
+interface Fig {
+  key: string;
+  title: string;
+  props: Record<string, unknown>;
+  step: Record<string, unknown>;
+}
+
+const figs: Fig[] = [
+  { key: 'angle', title: 'טיסה חופשית במצב ייצוב', props: { mode: 'angle', tasks: ['angle-release', 'hover-box'] }, step: { scenario: 'hover-box' } },
+  { key: 'rate', title: 'התאוששות במצב קצב', props: { mode: 'rate', start: { alt: 2.5, roll: 35 }, tasks: ['rate-recover'] }, step: { start: { alt: 3, roll: -40 } } },
+  { key: 'fig8', title: 'שמונה בין שני עמודים', props: { scenario: 'figure8', tasks: ['figure8'] }, step: { scenario: 'figure8', stickMode: 1 } },
+];
+---
+
+<BaseLayout title="איור הסימולטור (בדיקה)" description="דף בדיקה של איור סימולטור הטיסה">
+  <article class="lesson">
+    <header class="sheet">
+      <h1>איור הסימולטור: דף בדיקה</h1>
+      <p>הדף הזה אינו חלק מהקורס: הוא מציג את סימולטור הטיסה של שיעור 1.4 לבדיקות אוטומטיות ולבדיקה חזותית.</p>
+    </header>
+
+    {
+      figs.map((f) => (
+        <Spread
+          fig={`fig-dev-fs-${f.key}`}
+          n={`ט-${f.key}`}
+          caption={`סימולטור טיסה במבט מלמעלה: ${f.title}. הדמיה מפושטת: הרחפן עוקב אחרי קצבי הסיבוב שהמוטות מבקשים דרך השהיה פשוטה, והיא מתרגלת את המוטות ואינה מודל של רחפן אמיתי.`}
+          figure={FlightSim}
+          figureProps={f.props}
+        >
+          <h2>{f.title}</h2>
+          <Step fig={`fig-dev-fs-${f.key}`} set={f.step}>
+            שלב א: <code dir="ltr" style="word-break: break-all">{JSON.stringify(f.step)}</code>.
+          </Step>
+        </Spread>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import { initStepObserver } from '~/ui/steps';
+  // the steps drive the figures only on request (?steps): scrolling past them would otherwise reset a figure under test
+  if (location.search.includes('steps')) initStepObserver();
+</script>

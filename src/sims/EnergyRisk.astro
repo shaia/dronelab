@@ -1,0 +1,7 @@
+---
+/** Lesson-1.5 figure: <Spread figure={EnergyRisk} figureProps={{…}}>. The API is in the header of EnergyRisk.tsx. */
+import EnergyRisk, { type EnergyRiskProps } from './EnergyRisk';
+type Props = EnergyRiskProps;
+---
+
+<EnergyRisk client:visible {...Astro.props} />

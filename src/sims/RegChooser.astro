@@ -1,0 +1,7 @@
+---
+/** Lesson-1.5 figure (law): <Spread figure={RegChooser} figureProps={{…}}>. The API is in the header of RegChooser.tsx. */
+import RegChooser, { type RegChooserProps } from './RegChooser';
+type Props = RegChooserProps;
+---
+
+<RegChooser client:visible {...Astro.props} />

@@ -1,0 +1,57 @@
+---
+/**
+ * Test-only page: mounts DroneTypes outside any lesson, so the e2e spec and the visual check can drive it before the
+ * lessons exist. Linked from nowhere. The text steps are wired only with ?steps in the URL.
+ * Figure ids: fig-dev-dt-<key>, key one of shape, forces, table.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Spread from '~/components/Spread.astro';
+import Step from '~/components/Step.astro';
+import DroneTypes from '~/sims/DroneTypes.astro';
+import '~/styles/lesson.css';
+
+interface Fig {
+  key: string;
+  title: string;
+  props: Record<string, unknown>;
+  step: Record<string, unknown>;
+}
+
+const figs: Fig[] = [
+  { key: 'shape', title: 'ארבעת הסוגים', props: { view: 'shape', tasks: ['can-hover', 'pick-for-mission'] }, step: { type: 'vtol', mission: 'balcony' } },
+  { key: 'forces', title: 'הכוחות שמחזיקים באוויר', props: { view: 'forces', type: 'fixed-wing', airspeed: 12 }, step: { type: 'fixed-wing', airspeed: 0 } },
+  { key: 'table', title: 'טבלת השוואה', props: { view: 'table', type: 'helicopter' }, step: { type: 'vtol' } },
+];
+---
+
+<BaseLayout title="איור סוגי הרחפנים (בדיקה)" description="דף בדיקה של איור סוגי הרחפנים">
+  <article class="lesson">
+    <header class="sheet">
+      <h1>איור סוגי הרחפנים: דף בדיקה</h1>
+      <p>הדף הזה אינו חלק מהקורס: הוא מציג את איור סוגי הרחפנים של שיעור 1.1 לבדיקות אוטומטיות ולבדיקה חזותית.</p>
+    </header>
+
+    {
+      figs.map((f) => (
+        <Spread
+          fig={`fig-dev-dt-${f.key}`}
+          n={`מ-${f.key}`}
+          caption={`ארבעה סוגי רחפנים: ${f.title}. האיור סכמתי: רחפן היפותטי של 1 ק״ג, ועילוי הכנף עולה עם ריבוע מהירות האוויר.`}
+          figure={DroneTypes}
+          figureProps={f.props}
+        >
+          <h2>{f.title}</h2>
+          <Step fig={`fig-dev-dt-${f.key}`} set={f.step}>
+            שלב א: <code dir="ltr" style="word-break: break-all">{JSON.stringify(f.step)}</code>.
+          </Step>
+        </Spread>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import { initStepObserver } from '~/ui/steps';
+  // the steps drive the figures only on request (?steps): scrolling past them would otherwise reset a figure under test
+  if (location.search.includes('steps')) initStepObserver();
+</script>

@@ -1,0 +1,56 @@
+---
+/**
+ * Test-only page: mounts RegChooser outside any lesson, so the e2e spec and the visual check can drive it before the
+ * lessons exist. Linked from nowhere. The text steps are wired only with ?steps in the URL.
+ * Figure ids: fig-dev-rc-<key>, key one of il, eu.
+ */
+import BaseLayout from '~/layouts/BaseLayout.astro';
+import Spread from '~/components/Spread.astro';
+import Step from '~/components/Step.astro';
+import RegChooser from '~/sims/RegChooser.astro';
+import '~/styles/lesson.css';
+
+interface Fig {
+  key: string;
+  title: string;
+  props: Record<string, unknown>;
+  step: Record<string, unknown>;
+}
+
+const figs: Fig[] = [
+  { key: 'il', title: 'ישראל', props: { jurisdiction: 'il', tasks: ['classify-build-1', 'find-unknowns'] }, step: { jurisdiction: 'il', answers: { mass: 'under250', place: 'open', height: 'upto50', purpose: 'recreational', sight: 'vlos' } } },
+  { key: 'eu', title: 'האיחוד האירופי', props: { jurisdiction: 'eu', answers: { mass: 'mid', height: 'over120' } }, step: { jurisdiction: 'eu', answers: { mass: 'under250' } } },
+];
+---
+
+<BaseLayout title="איור בוחר החוקים (בדיקה)" description="דף בדיקה של איור בוחר החוקים">
+  <article class="lesson">
+    <header class="sheet">
+      <h1>איור בוחר החוקים: דף בדיקה</h1>
+      <p>הדף הזה אינו חלק מהקורס: הוא מציג את איור החוק של שיעור 1.5 לבדיקות אוטומטיות ולבדיקה חזותית.</p>
+    </header>
+
+    {
+      figs.map((f) => (
+        <Spread
+          fig={`fig-dev-rc-${f.key}`}
+          n={`מ-${f.key}`}
+          caption={`השאלות שרגולטור שואל וכל מה שהקורס אימת: ${f.title}. כללים משתנים, ויש לבדוק באתר הרגולטור.`}
+          figure={RegChooser}
+          figureProps={f.props}
+        >
+          <h2>{f.title}</h2>
+          <Step fig={`fig-dev-rc-${f.key}`} set={f.step}>
+            שלב א: <code dir="ltr" style="word-break: break-all">{JSON.stringify(f.step)}</code>.
+          </Step>
+        </Spread>
+      ))
+    }
+  </article>
+</BaseLayout>
+
+<script>
+  import { initStepObserver } from '~/ui/steps';
+  // the steps drive the figures only on request (?steps): scrolling past them would otherwise reset a figure under test
+  if (location.search.includes('steps')) initStepObserver();
+</script>

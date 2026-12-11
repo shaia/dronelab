@@ -48,6 +48,18 @@ describe('the mixer', () => {
     expect([b.T, b.tauRoll, b.tauPitch]).toEqual([a.T, a.tauRoll, a.tauPitch]);
   });
 
+  it('one rotor spinning the wrong way leaves an uncancelled yaw torque of 2κT at equal thrusts', () => {
+    const geom = makeQuad('x', 0.1);
+    const t = 0.6;
+    const healthy = wrench([t, t, t, t], geom, KAPPA);
+    expect(Math.abs(healthy.tauYaw)).toBeLessThan(1e-15);
+    // reverse the front-left rotor (clockwise → counter-clockwise), as a wrongly wired motor with a matching prop does
+    const broken = { ...geom, rotors: geom.rotors.map((r) => (r.name === 'FL' ? { ...r, spin: -r.spin as 1 | -1 } : r)) };
+    const w = wrench([t, t, t, t], broken, KAPPA);
+    expect(w.tauYaw).toBeCloseTo(2 * KAPPA * t, 14);
+    expect([w.T, w.tauRoll, w.tauPitch]).toEqual([healthy.T, healthy.tauRoll, healthy.tauPitch]);
+  });
+
   it('diagonal rotors of an X spin the same way, neighbours the other way', () => {
     const r = makeQuad('x', 0.1).rotors;
     const spin = Object.fromEntries(r.map((x) => [x.name, x.spin]));

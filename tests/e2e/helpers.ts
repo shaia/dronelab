@@ -29,3 +29,22 @@ export const freezeSteps = (page: Page) =>
     const dispatch = window.dispatchEvent.bind(window);
     window.dispatchEvent = (e: Event) => (e.type === 'dronelab:step' ? true : dispatch(e));
   });
+
+/**
+ * Drive a text step by its element id, as the scroll observer would, while the observer itself is silenced: a test
+ * that scrolls a step to mid-screen and clicks it races the observer, which may announce a neighbouring step just
+ * after and reset the figure. Call `soloSteps(page)` once after hydration, then `runStep(page, id)` per step.
+ */
+export const soloSteps = (page: Page) =>
+  page.evaluate(() => {
+    const dispatch = window.dispatchEvent.bind(window);
+    window.dispatchEvent = (e: Event) => (e.type === 'dronelab:step' && !(e as CustomEvent<{ byTest?: boolean }>).detail?.byTest ? true : dispatch(e));
+  });
+
+export const runStep = (page: Page, id: string) =>
+  page.evaluate((id) => {
+    const el = document.getElementById(id);
+    if (!el || !el.dataset.fig || !el.dataset.state) throw new Error(`no step with id ${id}`);
+    const detail = { fig: el.dataset.fig, id, state: JSON.parse(el.dataset.state), byTest: true };
+    window.dispatchEvent(new CustomEvent('dronelab:step', { detail }));
+  }, id);
